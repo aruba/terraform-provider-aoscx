@@ -37,7 +37,18 @@ output "uplink_description" {
 - `autoneg` (String) Configured auto-negotiation state of the interface (on or off). Empty when it is not configured.
 - `description` (String) Description of the interface.
 - `duplex` (String) Configured duplex mode of the interface (full or half). Empty when it is not configured.
+- `eee` (Boolean) Whether Energy Efficient Ethernet is enabled on the interface.
+- `error_control` (String) Forward error correction (FEC) mode of the interface (auto, none, base-r-fec or rs-fec).
 - `id` (String) The ID of this resource.
+- `ip_mtu` (Number) IP MTU of the interface, in bytes.
+- `loop_protect_action` (String) Action taken when a loop is detected (do-not-disable, tx-disable or tx-rx-disable).
+- `loop_protect_enable` (Boolean) Whether loop protection is enabled on the interface.
 - `mtu` (Number) Maximum transmission unit of the interface, in bytes.
 - `routing` (Boolean) Whether the interface is routed (L3) or bridged (L2). Use aoscx_l3_interface or aoscx_l2_interface to change it.
+- `sflow_enabled` (Boolean) Whether sFlow sampling is enabled on the interface.
+- `speed_downshift` (Boolean) Whether speed downshift is enabled on the interface.
 - `speeds` (Set of Number) Configured speeds of the interface in megabits per second.
+- `udld_enable` (Boolean) Whether UDLD is enabled on the interface.
+- `udld_interval` (Number) UDLD probe interval, in milliseconds.
+- `udld_retries` (Number) Number of UDLD retries before the port is marked down.
+- `urpf_check` (String) Unicast Reverse Path Forwarding mode of the interface (disable, loose or strict).

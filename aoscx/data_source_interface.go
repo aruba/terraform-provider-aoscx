@@ -50,6 +50,61 @@ func dataSourceInterface() *schema.Resource {
 				Computed:    true,
 				Description: "Whether the interface is routed (L3) or bridged (L2). Use aoscx_l3_interface or aoscx_l2_interface to change it.",
 			},
+			"eee": &schema.Schema{
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: "Whether Energy Efficient Ethernet is enabled on the interface.",
+			},
+			"error_control": &schema.Schema{
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: "Forward error correction (FEC) mode of the interface.",
+			},
+			"speed_downshift": &schema.Schema{
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: "Whether speed downshift is enabled on the interface.",
+			},
+			"udld_enable": &schema.Schema{
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: "Whether UDLD is enabled on the interface.",
+			},
+			"udld_interval": &schema.Schema{
+				Type:        schema.TypeInt,
+				Computed:    true,
+				Description: "UDLD probe interval, in milliseconds.",
+			},
+			"udld_retries": &schema.Schema{
+				Type:        schema.TypeInt,
+				Computed:    true,
+				Description: "Number of UDLD retries before the port is marked down.",
+			},
+			"loop_protect_enable": &schema.Schema{
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: "Whether loop protection is enabled on the interface.",
+			},
+			"loop_protect_action": &schema.Schema{
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: "Action taken when a loop is detected.",
+			},
+			"urpf_check": &schema.Schema{
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: "Unicast Reverse Path Forwarding mode of the interface.",
+			},
+			"ip_mtu": &schema.Schema{
+				Type:        schema.TypeInt,
+				Computed:    true,
+				Description: "IP MTU of the interface, in bytes.",
+			},
+			"sflow_enabled": &schema.Schema{
+				Type:        schema.TypeBool,
+				Computed:    true,
+				Description: "Whether sFlow sampling is enabled on the interface.",
+			},
 			"admin_state": &schema.Schema{
 				Type:        schema.TypeString,
 				Computed:    true,
@@ -78,6 +133,7 @@ func dataSourceInterfaceRead(ctx context.Context, d *schema.ResourceData, m inte
 	d.Set("admin_state", tmp_int.AdminState)
 	d.Set("mtu", tmp_int.Mtu)
 	d.Set("routing", tmp_int.Routing)
+	setInterfaceOptions(d, &tmp_int)
 	d.Set("autoneg", tmp_int.Autoneg)
 	d.Set("duplex", tmp_int.Duplex)
 	d.Set("speeds", tmp_int.Speeds)

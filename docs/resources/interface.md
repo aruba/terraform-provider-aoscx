@@ -25,8 +25,19 @@ Resource to configure interfaces physical attributes on AOS-CX switches.
 - `autoneg` (String) Auto-negotiation state of the interface (on or off). When off, duplex and speeds are required. When not set, the value configured on the switch is kept.
 - `description` (String)
 - `duplex` (String) Duplex mode of the interface (full or half). Must not be set when autoneg is on, and requires a single speed. Once configured, it cannot be removed by this resource.
+- `eee` (Boolean) Enable Energy Efficient Ethernet on the interface. When not set, the value configured on the switch is kept.
+- `error_control` (String) Forward error correction (FEC) mode of the interface (auto, none, base-r-fec or rs-fec). When not set, the value configured on the switch is kept.
+- `ip_mtu` (Number) IP MTU of the interface, in bytes. When not set, the value configured on the switch is kept.
+- `loop_protect_action` (String) Action taken when a loop is detected (do-not-disable, tx-disable or tx-rx-disable). When not set, the value configured on the switch is kept.
+- `loop_protect_enable` (Boolean) Enable loop protection on the interface. When not set, the value configured on the switch is kept.
 - `mtu` (Number) Maximum transmission unit of the interface, in bytes. When not set, the value configured on the switch is kept.
+- `sflow_enabled` (Boolean) Enable sFlow sampling on the interface. Set to false to disable it on the port, overriding the global sFlow setting. When not set, the value configured on the switch is kept.
+- `speed_downshift` (Boolean) Enable speed downshift on the interface. When not set, the value configured on the switch is kept.
 - `speeds` (Set of Number) Speeds of the interface in megabits per second. Only one speed can be set together with duplex. Supported values depend on the hardware of the interface. Once configured, it cannot be removed by this resource.
+- `udld_enable` (Boolean) Enable UDLD on the interface. When not set, the value configured on the switch is kept.
+- `udld_interval` (Number) UDLD probe interval, in milliseconds. When not set, the value configured on the switch is kept.
+- `udld_retries` (Number) Number of UDLD retries before the port is marked down. When not set, the value configured on the switch is kept.
+- `urpf_check` (String) Unicast Reverse Path Forwarding mode of the interface (disable, loose or strict). When not set, the value configured on the switch is kept.
 
 ### Read-Only
 

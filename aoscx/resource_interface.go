@@ -12,7 +12,7 @@ import (
 )
 
 func resourceInterface() *schema.Resource {
-	return &schema.Resource{
+	r := &schema.Resource{
 		Description:   "Resource to configure interfaces physical attributes on AOS-CX switches.",
 		CreateContext: resourceInterfaceCreate,
 		ReadContext:   resourceInterfaceRead,
@@ -67,6 +67,12 @@ func resourceInterface() *schema.Resource {
 			},
 		},
 	}
+
+	for key, attribute := range interfaceOptionsSchema() {
+		r.Schema[key] = attribute
+	}
+
+	return r
 }
 
 // interfaceSpeeds returns the configured speeds as a list of integers.
@@ -95,6 +101,7 @@ func resourceInterfaceCreate(ctx context.Context, d *schema.ResourceData, m inte
 		Duplex:      d.Get("duplex").(string),
 		Speeds:      interfaceSpeeds(d),
 	}
+	applyInterfaceOptions(d, &tmp_int)
 
 	err = tmp_int.Create(sw)
 
@@ -121,6 +128,7 @@ func resourceInterfaceCreate(ctx context.Context, d *schema.ResourceData, m inte
 		tmp_int.Autoneg = desired.Autoneg
 		tmp_int.Duplex = desired.Duplex
 		tmp_int.Speeds = desired.Speeds
+		applyInterfaceOptions(d, &tmp_int)
 
 		diags = append(diags, diag.Diagnostic{
 			Severity: diag.Warning,
@@ -182,6 +190,7 @@ func resourceInterfaceRead(ctx context.Context, d *schema.ResourceData, m interf
 	d.Set("autoneg", tmp_int.Autoneg)
 	d.Set("duplex", tmp_int.Duplex)
 	d.Set("speeds", tmp_int.Speeds)
+	setInterfaceOptions(d, &tmp_int)
 
 	return diags
 }
@@ -229,6 +238,8 @@ func resourceInterfaceUpdate(ctx context.Context, d *schema.ResourceData, m inte
 	if d.HasChange("speeds") {
 		tmp_int.Speeds = interfaceSpeeds(d)
 	}
+
+	applyInterfaceOptions(d, &tmp_int)
 
 	// The switch keeps a previous duplex when autoneg is turned on, but
 	// duplex is not accepted together with autoneg on.
