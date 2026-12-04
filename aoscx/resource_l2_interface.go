@@ -98,6 +98,10 @@ func resourceL2InterfaceCreate(ctx context.Context, d *schema.ResourceData, m in
 			}
 		}
 
+		// Get overwrites the fields with the values read from the switch;
+		// restore the configured one so it is applied below.
+		tmp_int.AdminState = d.Get("admin_state").(string)
+
 		diags = append(diags, diag.Diagnostic{
 			Severity: diag.Warning,
 			Summary:  "Interface Already Existing",
