@@ -23,6 +23,7 @@ Resource to configure interfaces physical attributes on AOS-CX switches.
 
 - `admin_state` (String)
 - `description` (String)
+- `mtu` (Number) Maximum transmission unit of the interface, in bytes. When not set, the value configured on the switch is kept.
 
 ### Read-Only
 

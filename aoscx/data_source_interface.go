@@ -24,6 +24,11 @@ func dataSourceInterface() *schema.Resource {
 				Computed:    true,
 				Description: "Description of the interface.",
 			},
+			"mtu": &schema.Schema{
+				Type:        schema.TypeInt,
+				Computed:    true,
+				Description: "Maximum transmission unit of the interface, in bytes.",
+			},
 			"admin_state": &schema.Schema{
 				Type:        schema.TypeString,
 				Computed:    true,
@@ -50,6 +55,7 @@ func dataSourceInterfaceRead(ctx context.Context, d *schema.ResourceData, m inte
 	d.SetId(tmp_int.Name)
 	d.Set("description", tmp_int.Description)
 	d.Set("admin_state", tmp_int.AdminState)
+	d.Set("mtu", tmp_int.Mtu)
 
 	return diags
 }

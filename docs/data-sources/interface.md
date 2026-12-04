@@ -36,3 +36,4 @@ output "uplink_description" {
 - `admin_state` (String) Configured administrative state of the interface (up or down). Empty when it is not configured.
 - `description` (String) Description of the interface.
 - `id` (String) The ID of this resource.
+- `mtu` (Number) Maximum transmission unit of the interface, in bytes.
