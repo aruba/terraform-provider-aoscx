@@ -43,7 +43,7 @@ resource "aoscx_evpn_vlan" "vlan100" {
 - `nd_suppression_extended_exclude` (Set of String) IP addresses excluded from the ND suppression extended.
 - `rd` (String) Route distinguisher: auto, ASN:NN or IP:NN. When it is empty, no route distinguisher is configured.
 - `redistribute_host_route` (Boolean) Redistribute the host routes into EVPN.
-- `redistribute_type_5` (Boolean) Redistribute the routes as EVPN type 5 routes.
+- `redistribute_type_5` (Boolean) Redistribute the routes as EVPN type 5 routes. Only sent to the switch when set, because some platforms do not have it.
 
 ### Read-Only
 

@@ -239,8 +239,8 @@ func resourceEvpnVlan() *schema.Resource {
 			"redistribute_type_5": &schema.Schema{
 				Type:        schema.TypeBool,
 				Optional:    true,
-				Default:     false,
-				Description: "Redistribute the routes as EVPN type 5 routes.",
+				Computed:    true,
+				Description: "Redistribute the routes as EVPN type 5 routes. Only sent to the switch when set, because some platforms do not have it.",
 			},
 			"arp_suppression":                  evpnModeSchema("ARP suppression of the VLAN: enable, disable, or global to use the global setting."),
 			"arp_suppression_extended":         evpnModeSchema("ARP suppression extended of the VLAN: enable, disable, or global to use the global setting."),
@@ -257,7 +257,7 @@ func resourceEvpnVlan() *schema.Resource {
 func evpnVlanFromData(d *schema.ResourceData) aoscxgo.EvpnVlan {
 	rd := d.Get("rd").(string)
 	host := d.Get("redistribute_host_route").(bool)
-	type5 := d.Get("redistribute_type_5").(bool)
+	type5 := configuredBool(d, "redistribute_type_5")
 	arp := d.Get("arp_suppression").(string)
 	arpExtended := d.Get("arp_suppression_extended").(string)
 	nd := d.Get("nd_suppression").(string)
@@ -268,7 +268,7 @@ func evpnVlanFromData(d *schema.ResourceData) aoscxgo.EvpnVlan {
 		ImportRouteTargets:           setToSortedStrings(d.Get("import_route_targets").(*schema.Set)),
 		ExportRouteTargets:           setToSortedStrings(d.Get("export_route_targets").(*schema.Set)),
 		RedistributeHost:             &host,
-		RedistributeType5:            &type5,
+		RedistributeType5:            type5,
 		ArpSuppression:               &arp,
 		ArpSuppressionExtended:       &arpExtended,
 		NdSuppression:                &nd,
@@ -317,7 +317,9 @@ func resourceEvpnVlanRead(ctx context.Context, d *schema.ResourceData, m interfa
 	d.Set("import_route_targets", stringsToSet(tmp.ImportRouteTargets))
 	d.Set("export_route_targets", stringsToSet(tmp.ExportRouteTargets))
 	d.Set("redistribute_host_route", *tmp.RedistributeHost)
-	d.Set("redistribute_type_5", *tmp.RedistributeType5)
+	if tmp.RedistributeType5 != nil {
+		d.Set("redistribute_type_5", *tmp.RedistributeType5)
+	}
 	d.Set("arp_suppression", *tmp.ArpSuppression)
 	d.Set("arp_suppression_extended", *tmp.ArpSuppressionExtended)
 	d.Set("nd_suppression", *tmp.NdSuppression)
@@ -377,8 +379,8 @@ func resourceEvpnVlanAwareBundle() *schema.Resource {
 			"redistribute_type_5": &schema.Schema{
 				Type:        schema.TypeBool,
 				Optional:    true,
-				Default:     false,
-				Description: "Redistribute the routes as EVPN type 5 routes.",
+				Computed:    true,
+				Description: "Redistribute the routes as EVPN type 5 routes. Only sent to the switch when set, because some platforms do not have it.",
 			},
 			"disable": &schema.Schema{
 				Type:        schema.TypeBool,
@@ -399,7 +401,7 @@ func resourceEvpnVlanAwareBundle() *schema.Resource {
 func evpnBundleFromData(d *schema.ResourceData) (aoscxgo.EvpnVlanAwareBundle, error) {
 	rd := d.Get("rd").(string)
 	host := d.Get("redistribute_host_route").(bool)
-	type5 := d.Get("redistribute_type_5").(bool)
+	type5 := configuredBool(d, "redistribute_type_5")
 	disable := d.Get("disable").(bool)
 	tags := map[int]int{}
 	for key, tag := range d.Get("vlan_ethernet_tags").(map[string]interface{}) {
@@ -415,7 +417,7 @@ func evpnBundleFromData(d *schema.ResourceData) (aoscxgo.EvpnVlanAwareBundle, er
 		ImportRouteTargets: setToSortedStrings(d.Get("import_route_targets").(*schema.Set)),
 		ExportRouteTargets: setToSortedStrings(d.Get("export_route_targets").(*schema.Set)),
 		RedistributeHost:   &host,
-		RedistributeType5:  &type5,
+		RedistributeType5:  type5,
 		Disable:            &disable,
 		VlanEthernetTags:   tags,
 	}, nil
@@ -461,7 +463,9 @@ func resourceEvpnBundleRead(ctx context.Context, d *schema.ResourceData, m inter
 	d.Set("import_route_targets", stringsToSet(tmp.ImportRouteTargets))
 	d.Set("export_route_targets", stringsToSet(tmp.ExportRouteTargets))
 	d.Set("redistribute_host_route", *tmp.RedistributeHost)
-	d.Set("redistribute_type_5", *tmp.RedistributeType5)
+	if tmp.RedistributeType5 != nil {
+		d.Set("redistribute_type_5", *tmp.RedistributeType5)
+	}
 	d.Set("disable", *tmp.Disable)
 	tags := map[string]interface{}{}
 	for vlan, tag := range tmp.VlanEthernetTags {

@@ -40,7 +40,7 @@ resource "aoscx_evpn_vlan_aware_bundle" "bundle" {
 - `import_route_targets` (Set of String) Import route targets, ASN:NN or IP:NN, or auto.
 - `rd` (String) Route distinguisher: auto, ASN:NN or IP:NN. When it is empty, no route distinguisher is configured.
 - `redistribute_host_route` (Boolean) Redistribute the host routes into EVPN.
-- `redistribute_type_5` (Boolean) Redistribute the routes as EVPN type 5 routes.
+- `redistribute_type_5` (Boolean) Redistribute the routes as EVPN type 5 routes. Only sent to the switch when set, because some platforms do not have it.
 - `vlan_ethernet_tags` (Map of Number) VLANs of the bundle: the keys are the VLAN IDs and the values are their Ethernet tags.
 
 ### Read-Only
