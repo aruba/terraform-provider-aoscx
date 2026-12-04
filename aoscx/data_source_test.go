@@ -22,7 +22,7 @@ func fakeSwitchWithObjects(t *testing.T) string {
 		w.Write([]byte(`{"id": 10, "name": "USERS", "description": "User VLAN", "admin": "up"}`))
 	})
 	mux.HandleFunc("/rest/v10.09/system/interfaces/1%2F1%2F1", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte(`{"name": "1/1/1", "description": "uplink", "user_config": {"admin": "down", "mtu": 9198}}`))
+		w.Write([]byte(`{"name": "1/1/1", "description": "uplink", "user_config": {"admin": "down", "mtu": 9198, "autoneg": "on", "speeds": "10,100"}}`))
 	})
 	srv := httptest.NewTLSServer(mux)
 	t.Cleanup(srv.Close)
@@ -64,7 +64,7 @@ func TestDataSourceInterfaceRead(t *testing.T) {
 	if failed {
 		t.Fatal("unexpected error")
 	}
-	if d.Id() != "1/1/1" || d.Get("description") != "uplink" || d.Get("mtu") != 9198 {
+	if d.Id() != "1/1/1" || d.Get("description") != "uplink" || d.Get("mtu") != 9198 || d.Get("autoneg") != "on" || d.Get("speeds").(*schema.Set).Len() != 2 {
 		t.Fatalf("unexpected state: %v", d.State())
 	}
 }

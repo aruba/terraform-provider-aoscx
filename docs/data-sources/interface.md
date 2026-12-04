@@ -34,6 +34,9 @@ output "uplink_description" {
 ### Read-Only
 
 - `admin_state` (String) Configured administrative state of the interface (up or down). Empty when it is not configured.
+- `autoneg` (String) Configured auto-negotiation state of the interface (on or off). Empty when it is not configured.
 - `description` (String) Description of the interface.
+- `duplex` (String) Configured duplex mode of the interface (full or half). Empty when it is not configured.
 - `id` (String) The ID of this resource.
 - `mtu` (Number) Maximum transmission unit of the interface, in bytes.
+- `speeds` (Set of Number) Configured speeds of the interface in megabits per second.

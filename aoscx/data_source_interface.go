@@ -29,6 +29,22 @@ func dataSourceInterface() *schema.Resource {
 				Computed:    true,
 				Description: "Maximum transmission unit of the interface, in bytes.",
 			},
+			"autoneg": &schema.Schema{
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: "Configured auto-negotiation state of the interface (on or off). Empty when it is not configured.",
+			},
+			"duplex": &schema.Schema{
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: "Configured duplex mode of the interface (full or half). Empty when it is not configured.",
+			},
+			"speeds": &schema.Schema{
+				Type:        schema.TypeSet,
+				Computed:    true,
+				Elem:        &schema.Schema{Type: schema.TypeInt},
+				Description: "Configured speeds of the interface in megabits per second.",
+			},
 			"admin_state": &schema.Schema{
 				Type:        schema.TypeString,
 				Computed:    true,
@@ -56,6 +72,9 @@ func dataSourceInterfaceRead(ctx context.Context, d *schema.ResourceData, m inte
 	d.Set("description", tmp_int.Description)
 	d.Set("admin_state", tmp_int.AdminState)
 	d.Set("mtu", tmp_int.Mtu)
+	d.Set("autoneg", tmp_int.Autoneg)
+	d.Set("duplex", tmp_int.Duplex)
+	d.Set("speeds", tmp_int.Speeds)
 
 	return diags
 }

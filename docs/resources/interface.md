@@ -22,8 +22,11 @@ Resource to configure interfaces physical attributes on AOS-CX switches.
 ### Optional
 
 - `admin_state` (String)
+- `autoneg` (String) Auto-negotiation state of the interface (on or off). When off, duplex and speeds are required. When not set, the value configured on the switch is kept.
 - `description` (String)
+- `duplex` (String) Duplex mode of the interface (full or half). Must not be set when autoneg is on, and requires a single speed. Once configured, it cannot be removed by this resource.
 - `mtu` (Number) Maximum transmission unit of the interface, in bytes. When not set, the value configured on the switch is kept.
+- `speeds` (Set of Number) Speeds of the interface in megabits per second. Only one speed can be set together with duplex. Supported values depend on the hardware of the interface. Once configured, it cannot be removed by this resource.
 
 ### Read-Only
 

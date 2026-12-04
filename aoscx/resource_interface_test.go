@@ -44,6 +44,7 @@ func TestResourceInterfaceCreateOnExistingPortAppliesConfiguration(t *testing.T)
 	res := Provider().ResourcesMap["aoscx_interface"]
 	d := schema.TestResourceDataRaw(t, res.Schema, map[string]interface{}{
 		"name": "1/1/1", "description": "new", "admin_state": "up", "mtu": 9000,
+		"autoneg": "off", "duplex": "full", "speeds": []interface{}{100},
 	})
 	session := newSwitchSession(strings.TrimPrefix(srv.URL, "https://"), "admin", "pwd")
 
@@ -53,7 +54,7 @@ func TestResourceInterfaceCreateOnExistingPortAppliesConfiguration(t *testing.T)
 
 	mu.Lock()
 	defer mu.Unlock()
-	if patched["description"] != "new" || patched["admin"] != "up" || patched["user_config"].(map[string]interface{})["mtu"] != float64(9000) {
+	if patched["description"] != "new" || patched["admin"] != "up" || patched["user_config"].(map[string]interface{})["mtu"] != float64(9000) || patched["user_config"].(map[string]interface{})["speeds"] != "100" {
 		t.Fatalf("configured values must be sent, got %v", patched)
 	}
 }
