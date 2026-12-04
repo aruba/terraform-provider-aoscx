@@ -17,6 +17,7 @@ func resourceInterface() *schema.Resource {
 		ReadContext:   resourceInterfaceRead,
 		UpdateContext: resourceInterfaceUpdate,
 		DeleteContext: resourceInterfaceDelete,
+		Importer:      importByName("name"),
 
 		Schema: map[string]*schema.Schema{
 			"name": &schema.Schema{

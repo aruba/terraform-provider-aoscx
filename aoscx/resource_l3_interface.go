@@ -18,6 +18,7 @@ func resourceL3Interface() *schema.Resource {
 		ReadContext:   resourceL3InterfaceRead,
 		UpdateContext: resourceL3InterfaceUpdate,
 		DeleteContext: resourceL3InterfaceDelete,
+		Importer:      importByName("interface"),
 
 		Schema: map[string]*schema.Schema{
 			"interface": &schema.Schema{

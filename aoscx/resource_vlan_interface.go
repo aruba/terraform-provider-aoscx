@@ -19,6 +19,7 @@ func resourceVlanInterface() *schema.Resource {
 		ReadContext:   resourceVlanInterfaceRead,
 		UpdateContext: resourceVlanInterfaceUpdate,
 		DeleteContext: resourceVlanInterfaceDelete,
+		Importer:      importByVlanID("vlanint_"),
 
 		Schema: map[string]*schema.Schema{
 			"vlan_id": &schema.Schema{
