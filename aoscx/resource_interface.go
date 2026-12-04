@@ -67,6 +67,8 @@ func resourceInterfaceCreate(ctx context.Context, d *schema.ResourceData, m inte
 
 	if materialized := tmp_int.GetStatus(); !materialized {
 
+		desired := tmp_int
+
 		err = tmp_int.Get(sw)
 
 		if err != nil {
@@ -75,6 +77,11 @@ func resourceInterfaceCreate(ctx context.Context, d *schema.ResourceData, m inte
 				return diags
 			}
 		}
+
+		// Get overwrites the fields with the values read from the switch;
+		// restore the configured ones so the Update below applies them.
+		tmp_int.Description = desired.Description
+		tmp_int.AdminState = desired.AdminState
 
 		diags = append(diags, diag.Diagnostic{
 			Severity: diag.Warning,
