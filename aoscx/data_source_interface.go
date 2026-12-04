@@ -27,7 +27,7 @@ func dataSourceInterface() *schema.Resource {
 			"admin_state": &schema.Schema{
 				Type:        schema.TypeString,
 				Computed:    true,
-				Description: "Administrative state of the interface (up or down).",
+				Description: "Configured administrative state of the interface (up or down). Empty when it is not configured.",
 			},
 		},
 	}
