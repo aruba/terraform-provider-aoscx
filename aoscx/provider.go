@@ -2,10 +2,7 @@ package aoscx
 
 import (
 	"context"
-	"crypto/tls"
 	"net/http"
-
-	"github.com/aruba/aoscxgo"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -41,14 +38,14 @@ func Provider() *schema.Provider {
 				Description: "Password used to authenticate",
 			},
 		},
-		ResourcesMap: map[string]*schema.Resource{
+		ResourcesMap: wrapResources(map[string]*schema.Resource{
 			"aoscx_vlan":           resourceVlan(),
 			"aoscx_interface":      resourceInterface(),
 			"aoscx_l2_interface":   resourceL2Interface(),
 			"aoscx_l3_interface":   resourceL3Interface(),
 			"aoscx_vlan_interface": resourceVlanInterface(),
 			"aoscx_full_config":    resourceFullConfig(),
-		},
+		}),
 		ConfigureContextFunc: providerConfigure,
 	}
 }
@@ -61,24 +58,16 @@ func providerConfigure(ctx context.Context, d *schema.ResourceData) (interface{}
 	var diags diag.Diagnostics
 
 	if (hostname != "") && (username != "") && (password != "") {
-		tr := &http.Transport{
-			TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-		}
+		session := newSwitchSession(hostname, username, password)
 
-		sw, err := aoscxgo.Connect(
-			&aoscxgo.Client{
-				Hostname:  hostname,
-				Username:  username,
-				Password:  password,
-				Transport: tr,
-			},
-		)
-
-		if (sw.Cookie == nil) || (err != nil) {
+		// Check the credentials now so a bad configuration is reported
+		// at once; the session is closed again right away.
+		if _, err := session.acquire(); err != nil {
 			return nil, diag.FromErr(err)
 		}
+		session.release()
 
-		return sw, diags
+		return session, diags
 	}
 
 	diags = append(diags, diag.Diagnostic{
