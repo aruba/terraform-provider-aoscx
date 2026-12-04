@@ -21,6 +21,8 @@ Resource to configure Vlan interface attributes on AOS-CX switches.
 
 ### Optional
 
+- `active_gateway_ip` (String) IPv4 address of the active gateway (virtual IP) of the interface, without prefix length. It requires active_gateway_mac. Removing it from the configuration removes the active gateway.
+- `active_gateway_mac` (String) Virtual MAC address of the active gateway, in the xx:xx:xx:xx:xx:xx format. It requires active_gateway_ip.
 - `admin_state` (String)
 - `description` (String)
 - `ipv4` (List of String)
@@ -30,5 +32,3 @@ Resource to configure Vlan interface attributes on AOS-CX switches.
 ### Read-Only
 
 - `id` (String) The ID of this resource.
-
-
