@@ -72,14 +72,7 @@ func dataSourceVrfRead(ctx context.Context, d *schema.ResourceData, m interface{
 	d.Set("name", tmp_vrf.Name)
 	d.Set("rd", tmp_vrf.Rd)
 
-	all := map[string]vrfFamily{vrfEvpnFamily: {}, "ipv4_unicast": {}, "ipv6_unicast": {}}
-	families := []interface{}{}
-	for _, family := range readVrfFamilies(sw, &tmp_vrf, all) {
-		block := family.(map[string]interface{})
-		if len(block["import_route_targets"].([]interface{}))+len(block["export_route_targets"].([]interface{})) > 0 {
-			families = append(families, block)
-		}
-	}
+	families := vrfFamiliesWithTargets(sw, &tmp_vrf)
 	d.Set("address_family", families)
 
 	return diags

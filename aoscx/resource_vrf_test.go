@@ -154,3 +154,29 @@ func TestResourceVrfRejectsDuplicateFamilies(t *testing.T) {
 		t.Fatal("an address family configured twice must be rejected")
 	}
 }
+
+func TestResourceVrfImportReadsRouteTargets(t *testing.T) {
+	var requests []string
+	host := routeTargetSwitch(t, &requests)
+
+	res := Provider().ResourcesMap["aoscx_vrf"]
+	d := res.TestResourceData()
+	d.SetId("red")
+	out, err := res.Importer.StateContext(context.Background(), d, newSwitchSession(host, "admin", "pwd"))
+	if err != nil {
+		t.Fatalf("import: %v", err)
+	}
+	if out[0].Get("name") != "red" || out[0].Get("address_family").(*schema.Set).Len() != 1 {
+		t.Fatalf("the evpn family with route targets must be imported, got %v", out[0].State())
+	}
+}
+
+func TestResourceVrfImportUnknownVrf(t *testing.T) {
+	host := fakeSwitchWithObjects(t)
+	res := Provider().ResourcesMap["aoscx_vrf"]
+	d := res.TestResourceData()
+	d.SetId("missing")
+	if _, err := res.Importer.StateContext(context.Background(), d, newSwitchSession(host, "admin", "pwd")); err == nil {
+		t.Fatal("an unknown VRF must fail the import")
+	}
+}

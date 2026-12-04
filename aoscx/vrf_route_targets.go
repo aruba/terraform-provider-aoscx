@@ -152,6 +152,20 @@ func readVrfFamilies(sw *aoscxgo.Client, vrf *aoscxgo.Vrf, managed map[string]vr
 	return result
 }
 
+// vrfFamiliesWithTargets returns the address families of the VRF that have
+// route targets.
+func vrfFamiliesWithTargets(sw *aoscxgo.Client, vrf *aoscxgo.Vrf) []interface{} {
+	all := map[string]vrfFamily{vrfEvpnFamily: {}, "ipv4_unicast": {}, "ipv6_unicast": {}}
+	families := []interface{}{}
+	for _, family := range readVrfFamilies(sw, vrf, all) {
+		block := family.(map[string]interface{})
+		if len(block["import_route_targets"].([]interface{}))+len(block["export_route_targets"].([]interface{})) > 0 {
+			families = append(families, block)
+		}
+	}
+	return families
+}
+
 func stringsToInterfaces(list []string) []interface{} {
 	result := make([]interface{}, 0, len(list))
 	for _, item := range list {

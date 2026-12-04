@@ -2,6 +2,7 @@ package aoscx
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/aruba/aoscxgo"
 
@@ -16,6 +17,9 @@ func resourceVrf() *schema.Resource {
 		ReadContext:   resourceVrfRead,
 		UpdateContext: resourceVrfUpdate,
 		DeleteContext: resourceVrfDelete,
+		Importer: &schema.ResourceImporter{
+			StateContext: importVrf,
+		},
 		Schema: map[string]*schema.Schema{
 			"name": &schema.Schema{
 				Type:        schema.TypeString,
@@ -169,4 +173,30 @@ func resourceVrfDelete(ctx context.Context, d *schema.ResourceData, m interface{
 
 	d.SetId("")
 	return nil
+}
+
+// importVrf imports a VRF by name, with the address families that have route
+// targets so that they are managed after the import.
+func importVrf(ctx context.Context, d *schema.ResourceData, m interface{}) ([]*schema.ResourceData, error) {
+	if d.Id() == "" {
+		return nil, fmt.Errorf("an import ID is required")
+	}
+	session := m.(*switchSession)
+	sw, err := session.acquire()
+	if err != nil {
+		return nil, err
+	}
+	defer session.release()
+
+	tmp_vrf := aoscxgo.Vrf{Name: d.Id()}
+	if err := tmp_vrf.Get(sw); err != nil {
+		return nil, fmt.Errorf("VRF %s not found: %s", d.Id(), err)
+	}
+	if err := d.Set("name", d.Id()); err != nil {
+		return nil, err
+	}
+	if err := d.Set("address_family", vrfFamiliesWithTargets(sw, &tmp_vrf)); err != nil {
+		return nil, err
+	}
+	return []*schema.ResourceData{d}, nil
 }

@@ -59,4 +59,12 @@ Optional:
 - `export_route_targets` (Set of String) Route targets to export, for example 65000:1. EVPN also accepts auto. Route targets that are not listed are removed.
 - `import_route_targets` (Set of String) Route targets to import, for example 65000:1. EVPN also accepts auto. Route targets that are not listed are removed.
 
+## Import
+
+The VRF is imported by name. The address families that have route targets are imported with it.
+
+```shell
+terraform import aoscx_vrf.red red
+```
+
 

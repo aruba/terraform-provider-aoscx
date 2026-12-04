@@ -56,4 +56,12 @@ resource "aoscx_l2_interface" "uplink" {
 
 Unlike the Ansible collection and pyaoscx, members removed from a LAG are not shut down.
 
+## Import
+
+The LAG interface is imported by name.
+
+```shell
+terraform import aoscx_lag_interface.uplink lag1
+```
+
 

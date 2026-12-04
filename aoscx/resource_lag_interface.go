@@ -21,6 +21,7 @@ func resourceLagInterface() *schema.Resource {
 		ReadContext:   resourceLagInterfaceRead,
 		UpdateContext: resourceLagInterfaceUpdate,
 		DeleteContext: resourceLagInterfaceDelete,
+		Importer:      importByName("name"),
 		Schema: map[string]*schema.Schema{
 			"name": &schema.Schema{
 				Type:         schema.TypeString,
