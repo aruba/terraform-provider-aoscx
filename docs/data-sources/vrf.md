@@ -33,5 +33,15 @@ output "vrf_rd" {
 
 ### Read-Only
 
+- `address_family` (List of Object) Address families of the VRF that have route targets. (see [below for nested schema](#nestedatt--address_family))
 - `id` (String) The ID of this resource.
 - `rd` (String) Route distinguisher of the VRF. Empty when it is not configured.
+
+<a id="nestedatt--address_family"></a>
+### Nested Schema for `address_family`
+
+Read-Only:
+
+- `address_family` (String) Address family (evpn, ipv4_unicast or ipv6_unicast).
+- `export_route_targets` (Set of String) Route targets exported by the address family.
+- `import_route_targets` (Set of String) Route targets imported by the address family.

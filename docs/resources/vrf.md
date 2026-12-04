@@ -16,6 +16,18 @@ Resource to configure VRFs on AOS-CX switches.
 resource "aoscx_vrf" "red" {
   name = "red"
   rd   = "65000:1"
+
+  address_family {
+    address_family       = "evpn"
+    import_route_targets = ["65000:1", "auto"]
+    export_route_targets = ["65000:1"]
+  }
+
+  address_family {
+    address_family       = "ipv4_unicast"
+    import_route_targets = ["65000:100"]
+    export_route_targets = ["65000:100"]
+  }
 }
 ```
 
@@ -28,10 +40,23 @@ resource "aoscx_vrf" "red" {
 
 ### Optional
 
+- `address_family` (Block Set) Route targets of an address family of the VRF. Address families that are not listed are left unchanged on the switch; removing a block removes its route targets. (see [below for nested schema](#nestedblock--address_family))
 - `rd` (String) Route distinguisher of the VRF, in ASN:nn or IPv4:nn format. When not set, the value configured on the switch is kept.
 
 ### Read-Only
 
 - `id` (String) The ID of this resource.
+
+<a id="nestedblock--address_family"></a>
+### Nested Schema for `address_family`
+
+Required:
+
+- `address_family` (String) Address family to configure (evpn, ipv4_unicast or ipv6_unicast). Specify each family at most once.
+
+Optional:
+
+- `export_route_targets` (Set of String) Route targets to export, for example 65000:1. EVPN also accepts auto. Route targets that are not listed are removed.
+- `import_route_targets` (Set of String) Route targets to import, for example 65000:1. EVPN also accepts auto. Route targets that are not listed are removed.
 
 

@@ -29,6 +29,7 @@ func resourceVrf() *schema.Resource {
 				Computed:    true,
 				Description: "Route distinguisher of the VRF, in ASN:nn or IPv4:nn format. When not set, the value configured on the switch is kept.",
 			},
+			"address_family": vrfAddressFamilySchema(),
 		},
 	}
 }
@@ -64,11 +65,24 @@ func resourceVrfCreate(ctx context.Context, d *schema.ResourceData, m interface{
 		// Get overwrites the fields with the values read from the switch;
 		// restore the configured ones so the Update below applies them.
 		tmp_vrf.Rd = desired.Rd
+		// Route targets are applied with the address_family blocks.
+		tmp_vrf.EvpnImportRouteTargets = nil
+		tmp_vrf.EvpnExportRouteTargets = nil
 
 		if err = tmp_vrf.Update(sw); err != nil {
 			diags = append(diags, diag.Errorf("Error in Updating VRF %s: %s", name, err)...)
 			return diags
 		}
+	}
+
+	desired, err := vrfFamilies(d.Get("address_family"))
+	if err == nil {
+		err = applyVrfFamilies(sw, name, nil, desired)
+	}
+	if err != nil {
+		d.SetId(name)
+		diags = append(diags, diag.Errorf("Error in Configuring VRF %s: %s", name, err)...)
+		return diags
 	}
 
 	d.SetId(name)
@@ -99,6 +113,9 @@ func resourceVrfRead(ctx context.Context, d *schema.ResourceData, m interface{})
 	d.Set("name", tmp_vrf.Name)
 	d.Set("rd", tmp_vrf.Rd)
 
+	managed, _ := vrfFamilies(d.Get("address_family"))
+	d.Set("address_family", readVrfFamilies(sw, &tmp_vrf, managed))
+
 	return diags
 }
 
@@ -118,6 +135,19 @@ func resourceVrfUpdate(ctx context.Context, d *schema.ResourceData, m interface{
 	if err := tmp_vrf.Update(sw); err != nil {
 		diags = append(diags, diag.Errorf("Error in Updating VRF %s: %s", tmp_vrf.Name, err)...)
 		return diags
+	}
+
+	if d.HasChange("address_family") {
+		before, after := d.GetChange("address_family")
+		old, _ := vrfFamilies(before)
+		desired, err := vrfFamilies(after)
+		if err == nil {
+			err = applyVrfFamilies(sw, tmp_vrf.Name, old, desired)
+		}
+		if err != nil {
+			diags = append(diags, diag.Errorf("Error in Configuring VRF %s: %s", tmp_vrf.Name, err)...)
+			return diags
+		}
 	}
 
 	return resourceVrfRead(ctx, d, m)
