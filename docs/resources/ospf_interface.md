@@ -37,7 +37,7 @@ resource "aoscx_ospf_interface" "uplink" {
 ### Optional
 
 - `bfd` (String) Override of the BFD mode of the router for this interface: enable, disable or default.
-- `cost` (Number) Output cost of the interface. 0 removes the configured cost, so the cost is computed from the bandwidth.
+- `cost` (Number) Output cost of the interface. 0 removes the configured cost, so the cost is computed from the bandwidth. The switch does not keep a cost on loopback interfaces.
 - `dead_interval` (Number) Time after which a silent neighbor is declared down, in seconds.
 - `hello_interval` (Number) Interval between hello packets, in seconds.
 - `priority` (Number) Router priority used in the designated router election.

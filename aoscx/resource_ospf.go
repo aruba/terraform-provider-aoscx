@@ -366,7 +366,7 @@ func resourceOspfInterface() *schema.Resource {
 				ForceNew:    true,
 				Description: "Name of the interface, for example 1/1/2, vlan10 or loopback0.",
 			},
-			"cost": intAttr(0, 0, 65535, "Output cost of the interface. 0 removes the configured cost, so the cost is computed from the bandwidth."),
+			"cost": intAttr(0, 0, 65535, "Output cost of the interface. 0 removes the configured cost, so the cost is computed from the bandwidth. The switch does not keep a cost on loopback interfaces."),
 			"type": &schema.Schema{
 				Type:         schema.TypeString,
 				Optional:     true,
