@@ -67,6 +67,7 @@ func Provider() *schema.Provider {
 			"aoscx_vxlan_interface":        resourceVxlanInterface(),
 			"aoscx_vni":                    resourceVni(),
 			"aoscx_evpn":                   resourceEvpn(),
+			"aoscx_system":                 resourceSystem(),
 			"aoscx_evpn_vlan":              resourceEvpnVlan(),
 			"aoscx_evpn_vlan_aware_bundle": resourceEvpnVlanAwareBundle(),
 			"aoscx_vtep_peer":              resourceVtepPeer(),
