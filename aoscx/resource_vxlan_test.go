@@ -34,7 +34,7 @@ func vxlanSwitch(t *testing.T, requests *[]string) string {
 		case r.Method == http.MethodGet && strings.Contains(r.URL.Path, "/virtual_network_ids/"):
 			w.Write([]byte(`{"interface": {"vxlan1": "/x"}, "vlan": null, "vrf": {"red": "/y"}, "routing": true}`))
 		case r.Method == http.MethodGet:
-			w.Write([]byte(`{"type": "vxlan", "admin": "up", "description": "vtep", "inter_vxlan_bridging_mode": "permit",
+			w.Write([]byte(`{"type": "vxlan", "admin": "up", "description": "vtep", "inter_vxlan_bridging_mode": "static-evpn",
 				"options": {"local_ip": "192.0.2.4", "vxlan_dest_udp_port": "4790"}}`))
 		default:
 			w.WriteHeader(http.StatusNoContent)
@@ -55,7 +55,7 @@ func TestResourceVxlanInterfaceCreateOnExistingUpdatesIt(t *testing.T) {
 	if diags.HasError() || len(diags) != 1 {
 		t.Fatalf("expected only the already existing warning: %v", diags)
 	}
-	if d.Id() != "vxlan1" || d.Get("dest_udp_port") != 4790 || d.Get("inter_vxlan_bridging_mode") != "permit" || d.Get("description") != "vtep" {
+	if d.Id() != "vxlan1" || d.Get("dest_udp_port") != 4790 || d.Get("inter_vxlan_bridging_mode") != "static-evpn" || d.Get("description") != "vtep" {
 		t.Errorf("unexpected state: %v", d.State())
 	}
 }

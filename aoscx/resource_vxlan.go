@@ -73,8 +73,8 @@ func resourceVxlanInterface() *schema.Resource {
 				Type:         schema.TypeString,
 				Optional:     true,
 				Default:      "deny",
-				ValidateFunc: validation.StringInSlice([]string{"deny", "permit"}, false),
-				Description:  "Bridging between VXLAN tunnels: deny or permit.",
+				ValidateFunc: validation.StringInSlice([]string{"deny", "static-evpn", "static-all"}, false),
+				Description:  "Bridging between VXLAN tunnels: deny, static-evpn (between static and EVPN tunnels) or static-all (between all tunnels).",
 			},
 		},
 	}
