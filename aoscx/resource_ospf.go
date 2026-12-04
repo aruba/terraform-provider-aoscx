@@ -73,8 +73,8 @@ func resourceOspfRouter() *schema.Resource {
 			"bfd_all_interfaces_enable": &schema.Schema{
 				Type:        schema.TypeBool,
 				Optional:    true,
-				Default:     false,
-				Description: "Enable BFD on all the interfaces of the router.",
+				Computed:    true,
+				Description: "Enable BFD on all the interfaces of the router. Only sent to the switch when set, because some platforms (6200) do not have it.",
 			},
 			"default_metric": &schema.Schema{
 				Type:         schema.TypeInt,
@@ -96,7 +96,7 @@ func ospfRouterFromData(d *schema.ResourceData) aoscxgo.OspfRouter {
 	maximumPaths := d.Get("maximum_paths").(int)
 	passive := d.Get("passive_interface_default").(bool)
 	costRef := d.Get("auto_cost_ref_bw").(int)
-	bfd := d.Get("bfd_all_interfaces_enable").(bool)
+	bfdPointer := configuredBool(d, "bfd_all_interfaces_enable")
 	metric := d.Get("default_metric").(int)
 	return aoscxgo.OspfRouter{
 		Vrf:                     d.Get("vrf").(string),
@@ -105,7 +105,7 @@ func ospfRouterFromData(d *schema.ResourceData) aoscxgo.OspfRouter {
 		MaximumPaths:            &maximumPaths,
 		PassiveInterfaceDefault: &passive,
 		AutoCostRefBw:           &costRef,
-		BfdAllInterfaces:        &bfd,
+		BfdAllInterfaces:        bfdPointer,
 		DefaultMetric:           &metric,
 	}
 }

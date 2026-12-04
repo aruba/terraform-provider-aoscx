@@ -72,9 +72,9 @@ func resourceVxlanInterface() *schema.Resource {
 			"inter_vxlan_bridging_mode": &schema.Schema{
 				Type:         schema.TypeString,
 				Optional:     true,
-				Default:      "deny",
+				Computed:     true,
 				ValidateFunc: validation.StringInSlice([]string{"deny", "static-evpn", "static-all"}, false),
-				Description:  "Bridging between VXLAN tunnels: deny, static-evpn (between static and EVPN tunnels) or static-all (between all tunnels).",
+				Description:  "Bridging between VXLAN tunnels: deny, static-evpn (between static and EVPN tunnels) or static-all (between all tunnels). Only sent to the switch when set, because some platforms (6200) do not have it.",
 			},
 		},
 	}
@@ -86,13 +86,17 @@ func vxlanInterfaceFromData(d *schema.ResourceData) aoscxgo.VxlanInterface {
 	port := d.Get("dest_udp_port").(int)
 	enabled := d.Get("enabled").(bool)
 	bridging := d.Get("inter_vxlan_bridging_mode").(string)
+	var bridgingMode *string
+	if bridging != "" {
+		bridgingMode = &bridging
+	}
 	return aoscxgo.VxlanInterface{
 		Name:               d.Get("name").(string),
 		SourceIP:           &sourceIP,
 		Description:        &description,
 		DestUDPPort:        &port,
 		Enabled:            &enabled,
-		InterVxlanBridging: &bridging,
+		InterVxlanBridging: bridgingMode,
 	}
 }
 

@@ -31,7 +31,7 @@ resource "aoscx_ospf_router" "main" {
 ### Optional
 
 - `auto_cost_ref_bw` (Number) Reference bandwidth used to compute the cost of the interfaces, in Mbps.
-- `bfd_all_interfaces_enable` (Boolean) Enable BFD on all the interfaces of the router.
+- `bfd_all_interfaces_enable` (Boolean) Enable BFD on all the interfaces of the router. Only sent to the switch when set, because some platforms (6200) do not have it.
 - `default_metric` (Number) Default metric of the redistributed routes.
 - `maximum_paths` (Number) Maximum number of equal cost paths used for a prefix.
 - `passive_interface_default` (Boolean) Set the interfaces passive by default.

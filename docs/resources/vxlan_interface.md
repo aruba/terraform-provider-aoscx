@@ -28,7 +28,7 @@ resource "aoscx_vxlan_interface" "vtep" {
 - `description` (String) Description of the interface.
 - `dest_udp_port` (Number) Destination UDP port of the VXLAN packets.
 - `enabled` (Boolean) Administrative state of the interface.
-- `inter_vxlan_bridging_mode` (String) Bridging between VXLAN tunnels: deny, static-evpn (between static and EVPN tunnels) or static-all (between all tunnels).
+- `inter_vxlan_bridging_mode` (String) Bridging between VXLAN tunnels: deny, static-evpn (between static and EVPN tunnels) or static-all (between all tunnels). Only sent to the switch when set, because some platforms (6200) do not have it.
 - `name` (String) Name of the VXLAN interface.
 - `source_ip` (String) IPv4 address of the local VTEP, usually the address of a loopback interface.
 
