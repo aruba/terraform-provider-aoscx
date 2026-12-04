@@ -21,6 +21,12 @@ func fakeSwitchWithObjects(t *testing.T) string {
 	mux.HandleFunc("/rest/v10.09/system/vlans/10", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(`{"id": 10, "name": "USERS", "description": "User VLAN", "admin": "up"}`))
 	})
+	mux.HandleFunc("/rest/v10.09/system/vrfs/red", func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"name": "red", "rd": "65000:1"}`))
+	})
+	mux.HandleFunc("/rest/v10.09/system/vrfs/default", func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"name": "default", "rd": null}`))
+	})
 	mux.HandleFunc("/rest/v10.09/system/interfaces/1%2F1%2F1", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(`{"name": "1/1/1", "description": "uplink", "user_config": {"admin": "down", "mtu": 9198, "autoneg": "on", "speeds": "10,100"}, "routing": true}`))
 	})
@@ -66,5 +72,30 @@ func TestDataSourceInterfaceRead(t *testing.T) {
 	}
 	if d.Id() != "1/1/1" || d.Get("description") != "uplink" || d.Get("mtu") != 9198 || d.Get("autoneg") != "on" || d.Get("routing") != true || d.Get("speeds").(*schema.Set).Len() != 2 {
 		t.Fatalf("unexpected state: %v", d.State())
+	}
+}
+
+func TestDataSourceVrfRead(t *testing.T) {
+	host := fakeSwitchWithObjects(t)
+
+	d, failed := readDataSource(t, "aoscx_vrf", map[string]interface{}{"name": "red"}, host)
+	if failed {
+		t.Fatal("unexpected error")
+	}
+	if d.Id() != "red" || d.Get("rd") != "65000:1" {
+		t.Fatalf("unexpected state: %v", d.State())
+	}
+
+	d, failed = readDataSource(t, "aoscx_vrf", map[string]interface{}{"name": "default"}, host)
+	if failed || d.Get("rd") != "" {
+		t.Fatalf("a VRF without rd must read an empty value: %v", d.State())
+	}
+}
+
+func TestDataSourceVrfReadMissing(t *testing.T) {
+	host := fakeSwitchWithObjects(t)
+
+	if _, failed := readDataSource(t, "aoscx_vrf", map[string]interface{}{"name": "nope"}, host); !failed {
+		t.Fatal("a missing VRF must be an error")
 	}
 }
