@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	"golang.org/x/exp/slices"
 )
 
 var bgpNeighborFamilies = []string{"ipv4-unicast", "ipv6-unicast", "l2vpn-evpn"}
@@ -126,6 +127,23 @@ func resourceBgpNeighbor() *schema.Resource {
 				},
 				Description: "Address families in which the neighbor is activated: ipv4-unicast, ipv6-unicast or l2vpn-evpn. The other families are deactivated.",
 			},
+			"send_community": &schema.Schema{
+				Type:     schema.TypeMap,
+				Optional: true,
+				Elem:     &schema.Schema{Type: schema.TypeString},
+				Description: "Communities sent to the neighbor, per address family (ipv4-unicast, ipv6-unicast or l2vpn-evpn): both, extended or standard. " +
+					"The families that are not listed send no community.",
+				ValidateFunc: validateBgpSendCommunity,
+			},
+			"route_reflector_client_address_families": &schema.Schema{
+				Type:     schema.TypeSet,
+				Optional: true,
+				Elem: &schema.Schema{
+					Type:         schema.TypeString,
+					ValidateFunc: validation.StringInSlice(bgpNeighborFamilies, false),
+				},
+				Description: "Address families in which the neighbor is a route reflector client: ipv4-unicast, ipv6-unicast or l2vpn-evpn. The other families are not reflected.",
+			},
 			"password": &schema.Schema{
 				Type:        schema.TypeString,
 				Optional:    true,
@@ -134,6 +152,21 @@ func resourceBgpNeighbor() *schema.Resource {
 			},
 		},
 	}
+}
+
+// validateBgpSendCommunity checks the address families and the communities of
+// the send_community attribute.
+func validateBgpSendCommunity(i interface{}, k string) ([]string, []error) {
+	var errs []error
+	for family, value := range i.(map[string]interface{}) {
+		if !slices.Contains(bgpNeighborFamilies, family) {
+			errs = append(errs, fmt.Errorf("%s: unknown address family %q, expected one of %v", k, family, bgpNeighborFamilies))
+		}
+		if text, _ := value.(string); text != "both" && text != "extended" && text != "standard" {
+			errs = append(errs, fmt.Errorf("%s: the communities of %s must be both, extended or standard, got %v", k, family, value))
+		}
+	}
+	return nil, errs
 }
 
 func bgpNeighborID(vrf string, asn int, address string) string {
@@ -183,6 +216,18 @@ func bgpNeighborFromData(d *schema.ResourceData) aoscxgo.BgpNeighbor {
 	active := d.Get("activate_address_families").(*schema.Set)
 	for _, family := range bgpNeighborFamilies {
 		neighbor.Activate[family] = active.Contains(family)
+	}
+
+	communities := d.Get("send_community").(map[string]interface{})
+	reflected := d.Get("route_reflector_client_address_families").(*schema.Set)
+	neighbor.SendCommunity = map[string]string{}
+	neighbor.RouteReflectorClient = map[string]bool{}
+	for _, family := range bgpNeighborFamilies {
+		neighbor.SendCommunity[family] = "none"
+		if value, ok := communities[family].(string); ok {
+			neighbor.SendCommunity[family] = value
+		}
+		neighbor.RouteReflectorClient[family] = reflected.Contains(family)
 	}
 	return neighbor
 }
@@ -315,6 +360,19 @@ func bgpNeighborToData(d *schema.ResourceData, neighbor *aoscxgo.BgpNeighbor) {
 		}
 	}
 	d.Set("activate_address_families", active)
+
+	communities := map[string]interface{}{}
+	reflected := []string{}
+	for _, family := range bgpNeighborFamilies {
+		if value := neighbor.SendCommunity[family]; value != "" && value != "none" {
+			communities[family] = value
+		}
+		if neighbor.RouteReflectorClient[family] {
+			reflected = append(reflected, family)
+		}
+	}
+	d.Set("send_community", communities)
+	d.Set("route_reflector_client_address_families", reflected)
 }
 
 func resourceBgpNeighborUpdate(ctx context.Context, d *schema.ResourceData, m interface{}) diag.Diagnostics {

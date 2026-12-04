@@ -51,6 +51,18 @@ func dataSourceBgpNeighbor() *schema.Resource {
 				Elem:        &schema.Schema{Type: schema.TypeString},
 				Description: "Address families in which the neighbor is activated.",
 			},
+			"send_community": &schema.Schema{
+				Type:        schema.TypeMap,
+				Computed:    true,
+				Elem:        &schema.Schema{Type: schema.TypeString},
+				Description: "Communities sent to the neighbor, per address family. The families that send no community are not listed.",
+			},
+			"route_reflector_client_address_families": &schema.Schema{
+				Type:        schema.TypeSet,
+				Computed:    true,
+				Elem:        &schema.Schema{Type: schema.TypeString},
+				Description: "Address families in which the neighbor is a route reflector client.",
+			},
 		},
 	}
 }

@@ -35,7 +35,9 @@ func bgpSwitch(t *testing.T, requests *[]string) string {
 		case r.Method == http.MethodGet && strings.HasSuffix(r.URL.Path, "/bgp_neighbors/10.0.0.1"):
 			w.Write([]byte(`{"remote_as": 65100, "description": "spine", "ebgp_hop_count": 2, "weight": 7,
 				"local_interface": {"loopback0": "x"}, "timers": {"keepalive": 10, "holdtime": 30, "connect-retry": 5},
-				"activate": {"ipv4-unicast": true, "ipv6-unicast": false, "l2vpn-evpn": true}}`))
+				"activate": {"ipv4-unicast": true, "ipv6-unicast": false, "l2vpn-evpn": true},
+				"send_community": {"ipv4-unicast": "none", "ipv6-unicast": "none", "l2vpn-evpn": "both"},
+				"route_reflector_client": {"ipv4-unicast": false, "ipv6-unicast": false, "l2vpn-evpn": true}}`))
 		case r.Method == http.MethodGet:
 			w.Write([]byte(`{"router_id": "1.1.1.1", "maximum_paths": 8, "fast_external_fallover": true,
 				"timers": {"keepalive": 60, "holdtime": 180, "connect-retry": 120},
@@ -102,6 +104,27 @@ func TestResourceBgpNeighborReadsBack(t *testing.T) {
 	families := d.Get("activate_address_families").(*schema.Set)
 	if families.Len() != 2 || !families.Contains("l2vpn-evpn") {
 		t.Errorf("only the activated families are expected: %v", families.List())
+	}
+	communities := d.Get("send_community").(map[string]interface{})
+	reflected := d.Get("route_reflector_client_address_families").(*schema.Set)
+	if len(communities) != 1 || communities["l2vpn-evpn"] != "both" || reflected.Len() != 1 || !reflected.Contains("l2vpn-evpn") {
+		t.Errorf("only the families with a setting are expected: %v %v", communities, reflected.List())
+	}
+}
+
+func TestResourceBgpNeighborRejectsInvalidSendCommunity(t *testing.T) {
+	res := Provider().ResourcesMap["aoscx_bgp_neighbor"]
+	validate := res.Schema["send_community"].ValidateFunc
+	if _, errs := validate(map[string]interface{}{"l2vpn-evpn": "both"}, "send_community"); len(errs) != 0 {
+		t.Errorf("unexpected errors: %v", errs)
+	}
+	for name, value := range map[string]map[string]interface{}{
+		"family":    {"evpn": "both"},
+		"community": {"l2vpn-evpn": "none"},
+	} {
+		if _, errs := validate(value, "send_community"); len(errs) == 0 {
+			t.Errorf("%s: expected an error", name)
+		}
 	}
 }
 

@@ -48,6 +48,8 @@ output "remote_as" {
 - `passive` (Boolean) Whether the neighbor only accepts the session.
 - `remote_as` (Number) AS number of the neighbor.
 - `remove_private_as` (Boolean) Whether the private AS numbers are removed from the paths sent to the neighbor.
+- `route_reflector_client_address_families` (Set of String) Address families in which the neighbor is a route reflector client.
+- `send_community` (Map of String) Communities sent to the neighbor, per address family. The families that send no community are not listed.
 - `shutdown` (Boolean) Whether the neighbor is administratively shut down.
 - `update_source` (String) Name of the interface used as source of the session.
 - `weight` (Number) Default weight of the routes received from the neighbor.
