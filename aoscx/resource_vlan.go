@@ -68,7 +68,7 @@ func resourceVlanCreate(ctx context.Context, d *schema.ResourceData, m interface
 
 		if err != nil {
 			{
-				diags = append(diags, diag.Errorf("Error in Creating VLAN ", err)...)
+				diags = append(diags, diag.Errorf("Error in Creating VLAN: %s", err)...)
 				return diags
 			}
 		}
@@ -76,7 +76,7 @@ func resourceVlanCreate(ctx context.Context, d *schema.ResourceData, m interface
 		diags = append(diags, diag.Diagnostic{
 			Severity: diag.Warning,
 			Summary:  "VLAN Already Existing",
-			Detail:   string(tmp_vlan.VlanId),
+			Detail:   strconv.Itoa(tmp_vlan.VlanId),
 		})
 
 	}
