@@ -39,4 +39,5 @@ output "uplink_description" {
 - `duplex` (String) Configured duplex mode of the interface (full or half). Empty when it is not configured.
 - `id` (String) The ID of this resource.
 - `mtu` (Number) Maximum transmission unit of the interface, in bytes.
+- `routing` (Boolean) Whether the interface is routed (L3) or bridged (L2). Use aoscx_l3_interface or aoscx_l2_interface to change it.
 - `speeds` (Set of Number) Configured speeds of the interface in megabits per second.
