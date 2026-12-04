@@ -107,3 +107,10 @@ func wrapResources(resources map[string]*schema.Resource) map[string]*schema.Res
 	}
 	return resources
 }
+
+func wrapDataSources(sources map[string]*schema.Resource) map[string]*schema.Resource {
+	for _, s := range sources {
+		s.ReadContext = schema.ReadContextFunc(withSession(resourceFunc(s.ReadContext)))
+	}
+	return sources
+}

@@ -62,6 +62,10 @@ func Provider() *schema.Provider {
 			"aoscx_vlan_interface": resourceVlanInterface(),
 			"aoscx_full_config":    resourceFullConfig(),
 		}),
+		DataSourcesMap: wrapDataSources(map[string]*schema.Resource{
+			"aoscx_vlan":      dataSourceVlan(),
+			"aoscx_interface": dataSourceInterface(),
+		}),
 		ConfigureContextFunc: providerConfigure,
 	}
 }
