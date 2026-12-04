@@ -384,9 +384,9 @@ func resourceOspfInterface() *schema.Resource {
 			"bfd": &schema.Schema{
 				Type:         schema.TypeString,
 				Optional:     true,
-				Default:      "default",
+				Computed:     true,
 				ValidateFunc: validation.StringInSlice([]string{"enable", "disable", "default"}, false),
-				Description:  "Override of the BFD mode of the router for this interface: enable, disable or default.",
+				Description:  "Override of the BFD mode of the router for this interface: enable, disable or default. Only sent to the switch when set, because some platforms (6200) do not have it.",
 			},
 			"hello_interval":      intAttr(10, 1, 65535, "Interval between hello packets, in seconds."),
 			"dead_interval":       intAttr(40, 1, 65535, "Time after which a silent neighbor is declared down, in seconds."),
@@ -405,7 +405,11 @@ func ospfInterfaceFromData(d *schema.ResourceData) aoscxgo.OspfInterface {
 	ifType := d.Get("type").(string)
 	shutdown := d.Get("shutdown").(bool)
 	priority := d.Get("priority").(int)
-	bfd := d.Get("bfd").(string)
+	var bfd *string
+	if isConfigured(d, "bfd") {
+		value := d.Get("bfd").(string)
+		bfd = &value
+	}
 	hello := d.Get("hello_interval").(int)
 	dead := d.Get("dead_interval").(int)
 	retransmit := d.Get("retransmit_interval").(int)
@@ -419,7 +423,7 @@ func ospfInterfaceFromData(d *schema.ResourceData) aoscxgo.OspfInterface {
 		Type:               &ifType,
 		Shutdown:           &shutdown,
 		Priority:           &priority,
-		Bfd:                &bfd,
+		Bfd:                bfd,
 		HelloInterval:      &hello,
 		DeadInterval:       &dead,
 		RetransmitInterval: &retransmit,

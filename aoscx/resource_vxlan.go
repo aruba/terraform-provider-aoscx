@@ -205,21 +205,21 @@ func resourceVni() *schema.Resource {
 			"routing": &schema.Schema{
 				Type:        schema.TypeBool,
 				Optional:    true,
-				Default:     false,
-				Description: "Enable routing on the VNI. A layer 3 VNI is expected to have routing enabled.",
+				Computed:    true,
+				Description: "Enable routing on the VNI. A layer 3 VNI is expected to have routing enabled. Only sent to the switch when set, because some platforms (6200) do not have it on layer 2 VNIs.",
 			},
 		},
 	}
 }
 
 func vniFromData(d *schema.ResourceData) aoscxgo.Vni {
-	routing := d.Get("routing").(bool)
+	routing := configuredBool(d, "routing")
 	return aoscxgo.Vni{
 		VniID:     d.Get("vni_id").(int),
 		Interface: d.Get("interface").(string),
 		Vlan:      d.Get("vlan_id").(int),
 		Vrf:       d.Get("vrf").(string),
-		Routing:   &routing,
+		Routing:   routing,
 	}
 }
 

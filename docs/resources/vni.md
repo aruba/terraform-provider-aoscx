@@ -36,7 +36,7 @@ resource "aoscx_vni" "l3" {
 ### Optional
 
 - `interface` (String) Name of the VXLAN interface of the VNI.
-- `routing` (Boolean) Enable routing on the VNI. A layer 3 VNI is expected to have routing enabled.
+- `routing` (Boolean) Enable routing on the VNI. A layer 3 VNI is expected to have routing enabled. Only sent to the switch when set, because some platforms (6200) do not have it on layer 2 VNIs.
 - `vlan_id` (Number) VLAN of a layer 2 VNI. The VLAN must already exist.
 - `vrf` (String) VRF of a layer 3 VNI. The VRF must already exist.
 
