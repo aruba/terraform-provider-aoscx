@@ -13,7 +13,7 @@ import (
 
 func resourceL3Interface() *schema.Resource {
 	return &schema.Resource{
-		Description:   "Resource to configure interface Layer3 attributes on AOS-CX switches.",
+		Description:   "Resource to configure interface Layer3 attributes on AOS-CX switches. Loopback interfaces (loopbackN) are created and deleted by this resource.",
 		CreateContext: resourceL3InterfaceCreate,
 		ReadContext:   resourceL3InterfaceRead,
 		UpdateContext: resourceL3InterfaceUpdate,
