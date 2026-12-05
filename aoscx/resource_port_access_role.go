@@ -2,7 +2,6 @@ package aoscx
 
 import (
 	"context"
-	"sort"
 
 	"github.com/aruba/aoscxgo"
 
@@ -17,6 +16,8 @@ type roleAttribute struct {
 	// serverDefault is true when the switch gives the attribute a value when
 	// it is not set, so that it is only sent when configured.
 	serverDefault bool
+	// writeOnly is true for the secrets, which the switch does not return.
+	writeOnly bool
 }
 
 func roleString(key, description string, choices ...string) roleAttribute {
@@ -103,44 +104,9 @@ func resourcePortAccessRole() *schema.Resource {
 	}
 }
 
-// portAccessRoleFromData builds the role. The attributes that are not set are
-// cleared on the switch, except the ones the switch gives a value, which are
-// only sent when configured.
+// portAccessRoleFromData builds the role.
 func portAccessRoleFromData(d *schema.ResourceData) aoscxgo.PortAccessRole {
-	settings := map[string]interface{}{}
-	for _, a := range portAccessRoleSchemaAttributes {
-		if a.serverDefault && !isConfigured(d, a.key) {
-			continue
-		}
-		switch a.schema.Type {
-		case schema.TypeString:
-			if value := d.Get(a.key).(string); value != "" {
-				settings[a.key] = value
-			} else {
-				settings[a.key] = nil
-			}
-		case schema.TypeInt:
-			if value := d.Get(a.key).(int); value != 0 {
-				settings[a.key] = value
-			} else {
-				settings[a.key] = nil
-			}
-		case schema.TypeBool:
-			settings[a.key] = d.Get(a.key).(bool)
-		case schema.TypeSet:
-			if a.schema.Elem.(*schema.Schema).Type == schema.TypeInt {
-				numbers := []int{}
-				for _, item := range d.Get(a.key).(*schema.Set).List() {
-					numbers = append(numbers, item.(int))
-				}
-				sort.Ints(numbers)
-				settings[a.key] = numbers
-			} else {
-				settings[a.key] = setToSortedStrings(d.Get(a.key).(*schema.Set))
-			}
-		}
-	}
-	return aoscxgo.PortAccessRole{Name: d.Get("name").(string), Settings: settings}
+	return aoscxgo.PortAccessRole{Name: d.Get("name").(string), Settings: settingsFromData(d, portAccessRoleSchemaAttributes)}
 }
 
 func resourcePortAccessRoleCreate(ctx context.Context, d *schema.ResourceData, m interface{}) diag.Diagnostics {
@@ -181,35 +147,7 @@ func resourcePortAccessRoleRead(ctx context.Context, d *schema.ResourceData, m i
 	}
 
 	d.Set("name", tmp.Name)
-	for _, a := range portAccessRoleSchemaAttributes {
-		value, found := tmp.Settings[a.key]
-		if !found {
-			switch a.schema.Type {
-			case schema.TypeString:
-				value = ""
-			case schema.TypeInt:
-				value = 0
-			case schema.TypeBool:
-				if a.serverDefault {
-					continue
-				}
-				value = false
-			case schema.TypeSet:
-				value = []interface{}{}
-			}
-		}
-		switch typed := value.(type) {
-		case []int:
-			items := []interface{}{}
-			for _, number := range typed {
-				items = append(items, number)
-			}
-			value = items
-		case []string:
-			value = stringsToSet(typed)
-		}
-		d.Set(a.key, value)
-	}
+	settingsToData(d, portAccessRoleSchemaAttributes, tmp.Settings)
 	return nil
 }
 
