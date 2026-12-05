@@ -74,6 +74,7 @@ func Provider() *schema.Provider {
 			"aoscx_l2_interface":           resourceL2Interface(),
 			"aoscx_l3_interface":           resourceL3Interface(),
 			"aoscx_vlan_interface":         resourceVlanInterface(),
+			"aoscx_port_access_role":       resourcePortAccessRole(),
 			"aoscx_full_config":            resourceFullConfig(),
 		}),
 		DataSourcesMap: wrapDataSources(map[string]*schema.Resource{
