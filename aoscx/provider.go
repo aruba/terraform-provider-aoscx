@@ -85,6 +85,7 @@ func Provider() *schema.Provider {
 			"aoscx_port_access":            resourcePortAccess(),
 			"aoscx_port_access_interface":  resourcePortAccessInterface(),
 			"aoscx_port_access_auth":       resourcePortAccessAuth(),
+			"aoscx_vsx":                    resourceVsx(),
 			"aoscx_full_config":            resourceFullConfig(),
 		}),
 		DataSourcesMap: wrapDataSources(map[string]*schema.Resource{
