@@ -16,7 +16,7 @@ func resourceSystem() *schema.Resource {
 	return &schema.Resource{
 		Description: "Resource to configure the global settings of AOS-CX switches. " +
 			"There is a single system per switch, so it cannot be created: " +
-			"destroying the resource removes the settings that it manages (the virtual MAC) and keeps the switch otherwise unchanged.",
+			"destroying the resource removes the settings that it manages (the virtual MAC and the hostname when it is set) and keeps the switch otherwise unchanged.",
 		CreateContext: resourceSystemCreate,
 		ReadContext:   resourceSystemRead,
 		UpdateContext: resourceSystemUpdate,
@@ -44,6 +44,13 @@ func resourceSystem() *schema.Resource {
 					return nil, nil
 				},
 			},
+			"hostname": &schema.Schema{
+				Type:     schema.TypeString,
+				Optional: true,
+				Description: "Host name of the switch (hostname command), checked by the switch (up to 32 characters, starting and ending with a letter or a digit). " +
+					"It is managed only when it is set: removing it from the configuration removes it from the switch, " +
+					"which then uses the host name received by DHCP or its default one.",
+			},
 		},
 	}
 }
@@ -53,6 +60,10 @@ func resourceSystemCreate(ctx context.Context, d *schema.ResourceData, m interfa
 
 	mac := d.Get("virtual_mac").(string)
 	tmp := aoscxgo.System{VirtualMac: &mac}
+	if hostname, ok := d.GetOk("hostname"); ok {
+		value := hostname.(string)
+		tmp.Hostname = &value
+	}
 	if err := tmp.Update(sw); err != nil {
 		return diag.Errorf("Error in Configuring the System: %s", err)
 	}
@@ -69,6 +80,10 @@ func resourceSystemRead(ctx context.Context, d *schema.ResourceData, m interface
 		return notFoundWarning("System Not Found")
 	}
 	d.Set("virtual_mac", *tmp.VirtualMac)
+	// An unmanaged hostname (DHCP or set by another tool) is left out of the state.
+	if d.Get("hostname").(string) != "" {
+		d.Set("hostname", *tmp.Hostname)
+	}
 	return nil
 }
 
@@ -77,6 +92,10 @@ func resourceSystemUpdate(ctx context.Context, d *schema.ResourceData, m interfa
 
 	mac := d.Get("virtual_mac").(string)
 	tmp := aoscxgo.System{VirtualMac: &mac}
+	if d.HasChange("hostname") {
+		hostname := d.Get("hostname").(string)
+		tmp.Hostname = &hostname
+	}
 	if err := tmp.Update(sw); err != nil {
 		return diag.Errorf("Error in Updating the System: %s", err)
 	}
@@ -88,6 +107,9 @@ func resourceSystemDelete(ctx context.Context, d *schema.ResourceData, m interfa
 
 	none := ""
 	tmp := aoscxgo.System{VirtualMac: &none}
+	if d.Get("hostname").(string) != "" {
+		tmp.Hostname = &none
+	}
 	if err := tmp.Update(sw); err != nil {
 		return diag.Errorf("Error in Deleting the System settings: %s", err)
 	}

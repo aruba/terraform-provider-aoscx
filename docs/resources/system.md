@@ -3,18 +3,19 @@
 page_title: "aoscx_system Resource - terraform-provider-aoscx"
 subcategory: ""
 description: |-
-  Resource to configure the global settings of AOS-CX switches. There is a single system per switch, so it cannot be created: destroying the resource removes the settings that it manages (the virtual MAC) and keeps the switch otherwise unchanged.
+  Resource to configure the global settings of AOS-CX switches. There is a single system per switch, so it cannot be created: destroying the resource removes the settings that it manages (the virtual MAC and the hostname when it is set) and keeps the switch otherwise unchanged.
 ---
 
 # aoscx_system (Resource)
 
-Resource to configure the global settings of AOS-CX switches. There is a single system per switch, so it cannot be created: destroying the resource removes the settings that it manages (the virtual MAC) and keeps the switch otherwise unchanged.
+Resource to configure the global settings of AOS-CX switches. There is a single system per switch, so it cannot be created: destroying the resource removes the settings that it manages (the virtual MAC and the hostname when it is set) and keeps the switch otherwise unchanged.
 
 
 ## Example Usage
 
 ```terraform
 resource "aoscx_system" "global" {
+  hostname    = "core-1"
   virtual_mac = "02:00:00:00:00:01"
 }
 ```
@@ -24,6 +25,7 @@ resource "aoscx_system" "global" {
 
 ### Optional
 
+- `hostname` (String) Host name of the switch (hostname command), checked by the switch (up to 32 characters, starting and ending with a letter or a digit). It is managed only when it is set: removing it from the configuration removes it from the switch, which then uses the host name received by DHCP or its default one.
 - `virtual_mac` (String) Global virtual MAC address (virtual-mac command), in the xx:xx:xx:xx:xx:xx format. EVPN advertises it as the router MAC of the symmetric IRB routes. Removing it from the configuration removes it from the switch.
 
 ### Read-Only
@@ -32,7 +34,7 @@ resource "aoscx_system" "global" {
 
 ## Import
 
-The system is imported with the ID system.
+The system is imported with the ID system. The hostname is not imported: when it is set in the configuration, the next apply writes it again without changing the switch.
 
 ```shell
 terraform import aoscx_system.global system
