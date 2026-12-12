@@ -18,13 +18,15 @@ import (
 // of simultaneous REST sessions, and the SDK offers no hook to log out when the
 // provider process ends, so sessions must not outlive the operations.
 type switchSession struct {
-	mu        sync.Mutex
-	hostname  string
-	username  string
-	password  string
-	transport *http.Transport
-	client    *aoscxgo.Client
-	users     int
+	mu       sync.Mutex
+	hostname string
+	username string
+	password string
+	// restVersion is the REST API version; empty means the aoscxgo default.
+	restVersion string
+	transport   *http.Transport
+	client      *aoscxgo.Client
+	users       int
 }
 
 func newSwitchSession(hostname, username, password string) *switchSession {
@@ -48,6 +50,7 @@ func (s *switchSession) acquire() (*aoscxgo.Client, error) {
 				Hostname:  s.hostname,
 				Username:  s.username,
 				Password:  s.password,
+				Version:   s.restVersion,
 				Transport: s.transport,
 			},
 		)

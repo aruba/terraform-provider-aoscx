@@ -102,3 +102,19 @@ func TestProviderConfigureClosesItsSession(t *testing.T) {
 		t.Fatalf("configure must log in and out once: logins=%d logouts=%d", *logins, *logouts)
 	}
 }
+
+func TestProviderConfigureUsesTheRestVersion(t *testing.T) {
+	host, logins, _ := fakeSwitch(t, http.StatusOK)
+
+	d := schema.TestResourceDataRaw(t, Provider().Schema, map[string]interface{}{
+		"hostname": host, "username": "admin", "password": "pwd", "rest_version": "v10.13",
+	})
+	_, diags := providerConfigure(context.Background(), d)
+
+	if *logins != 0 {
+		t.Fatalf("login must use /rest/v10.13, not the default version")
+	}
+	if !diags.HasError() || !strings.Contains(diags[0].Summary, "REST API version v10.13") {
+		t.Fatalf("expected an error naming the unsupported REST version, got %v", diags)
+	}
+}

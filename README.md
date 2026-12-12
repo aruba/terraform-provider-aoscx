@@ -29,6 +29,9 @@ To use the AOS-CX Terraform provider you'll need to define the switch connection
 - `username`: Username used to login to the switch using REST API
 - `password`: Password used to login to the switch using REST API
     - see Terraform's documentation on how to [Protect Sensitive Input Variables](https://developer.hashicorp.com/terraform/tutorials/configuration-language/sensitive-variables)
+- `rest_version` (optional): REST API version used to talk to the switch, `v10.09` by default (or the `AOSCX_REST_VERSION` environment variable)
+    - it must be supported by the switch firmware: `https://<switch>/rest` lists the supported versions
+    - the resources are developed and tested with `v10.09`; use another version only when you need it
 ```
 provider "aoscx" {
   hostname = "10.6.7.16"
