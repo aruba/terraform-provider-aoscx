@@ -18,6 +18,7 @@ func resourceL3Interface() *schema.Resource {
 		ReadContext:   resourceL3InterfaceRead,
 		UpdateContext: resourceL3InterfaceUpdate,
 		DeleteContext: resourceL3InterfaceDelete,
+		Importer:      importByName("interface"),
 
 		Schema: map[string]*schema.Schema{
 			"interface": &schema.Schema{
@@ -84,7 +85,7 @@ func resourceL3InterfaceCreate(ctx context.Context, d *schema.ResourceData, m in
 
 		if err != nil {
 			{
-				diags = append(diags, diag.Errorf("Error in Creating Interface ", err)...)
+				diags = append(diags, diag.Errorf("Error in Creating Interface: %s", err)...)
 				return diags
 			}
 		}
@@ -193,7 +194,7 @@ func resourceL3InterfaceUpdate(ctx context.Context, d *schema.ResourceData, m in
 
 	if err != nil {
 		{
-			diags = append(diags, diag.Errorf("Error in Retrieving Interface ", err)...)
+			diags = append(diags, diag.Errorf("Error in Retrieving Interface: %s", err)...)
 			return diags
 		}
 	}

@@ -17,6 +17,7 @@ func resourceL2Interface() *schema.Resource {
 		ReadContext:   resourceL2InterfaceRead,
 		UpdateContext: resourceL2InterfaceUpdate,
 		DeleteContext: resourceL2InterfaceDelete,
+		Importer:      importByName("interface"),
 
 		Schema: map[string]*schema.Schema{
 			"interface": &schema.Schema{
@@ -92,7 +93,7 @@ func resourceL2InterfaceCreate(ctx context.Context, d *schema.ResourceData, m in
 
 		if err != nil {
 			{
-				diags = append(diags, diag.Errorf("Error in Creating Interface ", err)...)
+				diags = append(diags, diag.Errorf("Error in Creating Interface: %s", err)...)
 				return diags
 			}
 		}
