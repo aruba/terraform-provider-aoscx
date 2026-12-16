@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"sort"
+	"strings"
 
 	"github.com/aruba/aoscxgo"
 
@@ -19,6 +20,7 @@ func resourceVlanInterface() *schema.Resource {
 		ReadContext:   resourceVlanInterfaceRead,
 		UpdateContext: resourceVlanInterfaceUpdate,
 		DeleteContext: resourceVlanInterfaceDelete,
+		Importer:      importByVlanID("vlanint_"),
 
 		Schema: map[string]*schema.Schema{
 			"vlan_id": &schema.Schema{
@@ -61,6 +63,21 @@ func resourceVlanInterface() *schema.Resource {
 				Required: false,
 				Default:  "default",
 				Optional: true,
+			},
+			"active_gateway_ip": &schema.Schema{
+				Type:         schema.TypeString,
+				Optional:     true,
+				RequiredWith: []string{"active_gateway_mac"},
+				Description:  "IPv4 address of the active gateway (virtual IP) of the interface, without prefix length. It requires active_gateway_mac. Removing it from the configuration removes the active gateway.",
+			},
+			"active_gateway_mac": &schema.Schema{
+				Type:         schema.TypeString,
+				Optional:     true,
+				RequiredWith: []string{"active_gateway_ip"},
+				Description:  "Virtual MAC address of the active gateway, in the xx:xx:xx:xx:xx:xx format. It requires active_gateway_ip.",
+				DiffSuppressFunc: func(k, old, new string, d *schema.ResourceData) bool {
+					return strings.EqualFold(old, new)
+				},
 			},
 		},
 	}
@@ -114,6 +131,12 @@ func resourceVlanInterfaceCreate(ctx context.Context, d *schema.ResourceData, m 
 	d.SetId(str_vlanint_id)
 	d.Set("vlan_id", tmp_vlan_int.Vlan.VlanId)
 
+	if d.Get("active_gateway_ip").(string) != "" {
+		if err = setVlanInterfaceActiveGateway(sw, d); err != nil {
+			return append(diags, diag.Errorf("Error in Configuring the active gateway of the Vlan Interface: %s", err)...)
+		}
+	}
+
 	resourceVlanInterfaceRead(ctx, d, m)
 
 	return diags
@@ -156,7 +179,20 @@ func resourceVlanInterfaceRead(ctx context.Context, d *schema.ResourceData, m in
 	d.Set("ipv6", tmp_vlan_int.Ipv6)
 	d.Set("vrf", tmp_vlan_int.Vrf)
 
+	gateway_ip, gateway_mac, err := tmp_vlan_int.GetActiveGateway(sw)
+	if err != nil {
+		return append(diags, diag.Errorf("Error in Reading the active gateway of the Vlan Interface: %s", err)...)
+	}
+	d.Set("active_gateway_ip", gateway_ip)
+	d.Set("active_gateway_mac", gateway_mac)
+
 	return diags
+}
+
+// setVlanInterfaceActiveGateway applies the active gateway of the attributes.
+func setVlanInterfaceActiveGateway(sw *aoscxgo.Client, d *schema.ResourceData) error {
+	vlan_int := aoscxgo.VlanInterface{Vlan: aoscxgo.Vlan{VlanId: d.Get("vlan_id").(int)}}
+	return vlan_int.SetActiveGateway(sw, d.Get("active_gateway_ip").(string), d.Get("active_gateway_mac").(string))
 }
 
 func resourceVlanInterfaceUpdate(ctx context.Context, d *schema.ResourceData, m interface{}) diag.Diagnostics {
@@ -173,7 +209,7 @@ func resourceVlanInterfaceUpdate(ctx context.Context, d *schema.ResourceData, m 
 	err = tmp_vlan.Get(sw)
 
 	if err != nil {
-		diags = append(diags, diag.Errorf("VLAN missing - Error in Updating VlanInterface ", err)...)
+		diags = append(diags, diag.Errorf("VLAN missing - Error in Updating VlanInterface: %s", err)...)
 		return diags
 	}
 	tmp_vlan_int := aoscxgo.VlanInterface{
@@ -182,7 +218,7 @@ func resourceVlanInterfaceUpdate(ctx context.Context, d *schema.ResourceData, m 
 	err = tmp_vlan_int.Get(sw)
 
 	if err != nil {
-		diags = append(diags, diag.Errorf("VLANInterface missing - Error in Updating VlanInterface ", err)...)
+		diags = append(diags, diag.Errorf("VLANInterface missing - Error in Updating VlanInterface: %s", err)...)
 		return diags
 	}
 
@@ -249,6 +285,13 @@ func resourceVlanInterfaceUpdate(ctx context.Context, d *schema.ResourceData, m 
 			return diags
 		} else if err.(*aoscxgo.RequestError).StatusCode != "204 No Content" {
 			diags = append(diags, diag.Errorf("Error in Updating Interface: %s", err.(*aoscxgo.RequestError).StatusCode)...)
+			return diags
+		}
+	}
+
+	if d.HasChanges("active_gateway_ip", "active_gateway_mac") {
+		if err = setVlanInterfaceActiveGateway(sw, d); err != nil {
+			diags = append(diags, diag.Errorf("Error in Updating the active gateway of the Vlan Interface: %s", err)...)
 			return diags
 		}
 	}
