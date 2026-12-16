@@ -13,11 +13,12 @@ import (
 
 func resourceL3Interface() *schema.Resource {
 	return &schema.Resource{
-		Description:   "Resource to configure interface Layer3 attributes on AOS-CX switches.",
+		Description:   "Resource to configure interface Layer3 attributes on AOS-CX switches. Loopback interfaces (loopbackN) are created and deleted by this resource.",
 		CreateContext: resourceL3InterfaceCreate,
 		ReadContext:   resourceL3InterfaceRead,
 		UpdateContext: resourceL3InterfaceUpdate,
 		DeleteContext: resourceL3InterfaceDelete,
+		Importer:      importByName("interface"),
 
 		Schema: map[string]*schema.Schema{
 			"interface": &schema.Schema{
@@ -84,10 +85,14 @@ func resourceL3InterfaceCreate(ctx context.Context, d *schema.ResourceData, m in
 
 		if err != nil {
 			{
-				diags = append(diags, diag.Errorf("Error in Creating Interface ", err)...)
+				diags = append(diags, diag.Errorf("Error in Creating Interface: %s", err)...)
 				return diags
 			}
 		}
+
+		// Get overwrites the fields with the values read from the switch;
+		// restore the configured one so it is applied below.
+		tmp_int.AdminState = d.Get("admin_state").(string)
 
 		diags = append(diags, diag.Diagnostic{
 			Severity: diag.Warning,
@@ -193,7 +198,7 @@ func resourceL3InterfaceUpdate(ctx context.Context, d *schema.ResourceData, m in
 
 	if err != nil {
 		{
-			diags = append(diags, diag.Errorf("Error in Retrieving Interface ", err)...)
+			diags = append(diags, diag.Errorf("Error in Retrieving Interface: %s", err)...)
 			return diags
 		}
 	}

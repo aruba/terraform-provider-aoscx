@@ -3,12 +3,12 @@
 page_title: "aoscx_l3_interface Resource - terraform-provider-aoscx"
 subcategory: ""
 description: |-
-  Resource to configure interface Layer3 attributes on AOS-CX switches.
+  Resource to configure interface Layer3 attributes on AOS-CX switches. Loopback interfaces (loopbackN) are created and deleted by this resource.
 ---
 
 # aoscx_l3_interface (Resource)
 
-Resource to configure interface Layer3 attributes on AOS-CX switches.
+Resource to configure interface Layer3 attributes on AOS-CX switches. Loopback interfaces (loopbackN) are created and deleted by this resource.
 
 
 
