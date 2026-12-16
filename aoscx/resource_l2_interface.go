@@ -92,7 +92,7 @@ func resourceL2InterfaceCreate(ctx context.Context, d *schema.ResourceData, m in
 
 		if err != nil {
 			{
-				diags = append(diags, diag.Errorf("Error in Creating Interface ", err)...)
+				diags = append(diags, diag.Errorf("Error in Creating Interface: %s", err)...)
 				return diags
 			}
 		}
