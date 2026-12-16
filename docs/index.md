@@ -20,3 +20,7 @@ description: |-
 - `hostname` (String) Hostname/IP address of the AOS-CX switch to connect to
 - `password` (String) Password used to authenticate
 - `username` (String) Username used to authenticate
+
+### Optional
+
+- `rest_version` (String) REST API version used to talk to the switch, for example `v10.13`. It must be supported by the switch firmware (`https://<hostname>/rest` lists them). Can also be set with the `AOSCX_REST_VERSION` environment variable. Defaults to `v10.09`, the version the resources are developed and tested with.
