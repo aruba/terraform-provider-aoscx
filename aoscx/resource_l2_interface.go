@@ -17,6 +17,7 @@ func resourceL2Interface() *schema.Resource {
 		ReadContext:   resourceL2InterfaceRead,
 		UpdateContext: resourceL2InterfaceUpdate,
 		DeleteContext: resourceL2InterfaceDelete,
+		Importer:      importByName("interface"),
 
 		Schema: map[string]*schema.Schema{
 			"interface": &schema.Schema{
@@ -92,10 +93,14 @@ func resourceL2InterfaceCreate(ctx context.Context, d *schema.ResourceData, m in
 
 		if err != nil {
 			{
-				diags = append(diags, diag.Errorf("Error in Creating Interface ", err)...)
+				diags = append(diags, diag.Errorf("Error in Creating Interface: %s", err)...)
 				return diags
 			}
 		}
+
+		// Get overwrites the fields with the values read from the switch;
+		// restore the configured one so it is applied below.
+		tmp_int.AdminState = d.Get("admin_state").(string)
 
 		diags = append(diags, diag.Diagnostic{
 			Severity: diag.Warning,
