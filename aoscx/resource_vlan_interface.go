@@ -19,6 +19,7 @@ func resourceVlanInterface() *schema.Resource {
 		ReadContext:   resourceVlanInterfaceRead,
 		UpdateContext: resourceVlanInterfaceUpdate,
 		DeleteContext: resourceVlanInterfaceDelete,
+		Importer:      importByVlanID("vlanint_"),
 
 		Schema: map[string]*schema.Schema{
 			"vlan_id": &schema.Schema{
@@ -173,7 +174,7 @@ func resourceVlanInterfaceUpdate(ctx context.Context, d *schema.ResourceData, m 
 	err = tmp_vlan.Get(sw)
 
 	if err != nil {
-		diags = append(diags, diag.Errorf("VLAN missing - Error in Updating VlanInterface ", err)...)
+		diags = append(diags, diag.Errorf("VLAN missing - Error in Updating VlanInterface: %s", err)...)
 		return diags
 	}
 	tmp_vlan_int := aoscxgo.VlanInterface{
@@ -182,7 +183,7 @@ func resourceVlanInterfaceUpdate(ctx context.Context, d *schema.ResourceData, m 
 	err = tmp_vlan_int.Get(sw)
 
 	if err != nil {
-		diags = append(diags, diag.Errorf("VLANInterface missing - Error in Updating VlanInterface ", err)...)
+		diags = append(diags, diag.Errorf("VLANInterface missing - Error in Updating VlanInterface: %s", err)...)
 		return diags
 	}
 
